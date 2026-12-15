@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deal tracker · Scott Zoba</title>
+  <meta name="description" content="Watches prices at Best Buy and eBay and finds the best current deal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============ COLORS (same as scottzoba.com) ============ */
+    :root {
+      --bg: #f6f3ee;
+      --ink: #1d1b18;
+      --muted: #6b655c;
+      --card: #ffffff;
+      --line: #e3ddd3;
+      --accent: #c8553d;
+      --accent-ink: #ffffff;
+      --good: #2f6b3a;
+      --good-bg: #e2efe4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg); color: var(--ink);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Header ---------- */
+    header { padding: 40px 0 32px; }
+    .back {
+      display: inline-block; margin-bottom: 40px;
+      color: var(--muted); font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    }
+    .back:hover { color: var(--accent); }
+    .eyebrow {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+    }
+    .intro { font-size: 1.15rem; color: var(--muted); max-width: 600px; margin-top: 20px; }
+
+    /* ---------- Buttons & inputs ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; cursor: pointer;
+      font: inherit; font-weight: 600; font-size: 0.92rem; text-decoration: none;
+      border: 1.5px solid var(--ink); color: var(--ink); background: transparent;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--ink); color: var(--bg); }
+    .btn.primary { background: var(--ink); color: var(--bg); }
+    .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.small { padding: 6px 12px; font-size: 0.82rem; }
+    .btn:disabled { opacity: 0.5; cursor: wait; transform: none; }
+    .link-btn {
+      background: none; border: 0; padding: 0; cursor: pointer;
+      font: inherit; color: inherit; text-decoration: underline;
+    }
+
+    input {
+      font: inherit; font-size: 0.95rem; color: var(--ink);
+      padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
+      width: 100%;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    label span { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+
+    /* ---------- Add form (owner only) ---------- */
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 22px; margin-bottom: 32px;
+    }
+    .panel h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
+    .add-form { display: grid; grid-template-columns: 1fr 130px 180px auto; gap: 12px; align-items: end; }
+    .hint { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+    .status { margin-top: 12px; font-size: 0.92rem; }
+    .status.error { color: #8f3423; }
+    .status.ok { color: var(--good); }
+    @media (max-width: 700px) { .add-form { grid-template-columns: 1fr 1fr; } .add-form .wide { grid-column: 1 / -1; } }
+
+    /* ---------- Notices ---------- */
+    .notice {
+      padding: 14px 18px; border-radius: 14px; margin-bottom: 24px;
+      background: #f1e4df; color: #8f3423; font-size: 0.95rem;
+    }
+
+    /* ---------- Item cards ---------- */
+    .items { display: grid; gap: 16px; padding-bottom: 48px; }
+    .item {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 22px; display: grid; grid-template-columns: 96px 1fr; gap: 20px;
+    }
+    .thumb {
+      width: 96px; height: 96px; border-radius: 10px; background: var(--bg);
+      object-fit: contain; padding: 6px;
+    }
+    .item-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .item h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-top: 12px; }
+    .price { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; font-weight: 700; line-height: 1; }
+    .tag {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px; background: #f1e4df; color: var(--accent);
+    }
+    .tag.good { background: var(--good-bg); color: var(--good); }
+    .spark { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--muted); font-size: 0.82rem; }
+    .spark svg { width: 160px; height: 36px; flex: none; }
+    .offers { list-style: none; margin-top: 14px; border-top: 1px solid var(--line); }
+    .offers li {
+      display: grid; grid-template-columns: 72px 1fr auto auto; gap: 12px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem;
+    }
+    .offers .store { font-weight: 600; }
+    .offers .what { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .offers .amount { font-weight: 600; text-align: right; }
+    .offers a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .offers a:hover { text-decoration: underline; }
+    .empty { color: var(--muted); padding: 32px 0 64px; }
+    @media (max-width: 600px) {
+      .item { grid-template-columns: 1fr; }
+      .thumb { width: 72px; height: 72px; }
+      .offers li { grid-template-columns: 64px 1fr auto; }
+      .offers .what { display: none; }
+    }
+
+    /* ---------- Sign-in dialog ---------- */
+    dialog {
+      margin: auto; border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+      max-width: 460px; width: calc(100% - 32px); background: var(--card); color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(29, 27, 24, 0.45); }
+    dialog h2 { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 1.5rem; margin-bottom: 8px; }
+    dialog p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+    footer { padding: 32px 0 64px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); }
+    footer p + p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <a class="back" href="https://scottzoba.com/">← scottzoba.com</a>
+      <p class="eyebrow">Tool</p>
+      <h1>Deal tracker</h1>
+      <p class="intro">
+        Watches prices at Best Buy and eBay, finds the best current deal for each item,
+        and emails me when one drops below my target.
+      </p>
+    </header>
+
+    <main>
+      <!-- Only shown once the owner has signed in with a GitHub token -->
+      <section class="panel" id="add-panel" hidden>
+        <h2>Add an item</h2>
+        <form class="add-form" id="add-form">
+          <label class="wide"><span>Link, SKU or UPC</span>
+            <input id="add-what" required placeholder="bestbuy.com or ebay.com link, Best Buy SKU, or UPC" autocomplete="off">
+          </label>
+          <label><span>Target price ($)</span>
+            <input id="add-target" type="number" min="0" step="0.01" placeholder="Optional">
+          </label>
+          <label><span>Name</span>
+            <input id="add-label" placeholder="Optional" autocomplete="off">
+          </label>
+          <button class="btn primary" id="add-btn" type="submit">Add</button>
+        </form>
+        <p class="hint">eBay items need a full listing link. A 6–8 digit number is read as a Best Buy SKU, and 12–14 digits as a UPC.</p>
+        <p class="status" id="add-status" role="status"></p>
+      </section>
+
+      <p class="notice" id="notice" hidden></p>
+      <div class="items" id="items" aria-live="polite"></div>
+    </main>
+
+    <footer>
+      <p>
+        Prices from Best Buy and eBay, checked every 4 hours. Prices are kept for under 3 days, and
+        shipping and tax may be extra. Not affiliated with either store.
+      </p>
+      <p id="updated"></p>
+      <p><button class="link-btn" id="owner-btn" type="button">Owner sign-in</button></p>
+    </footer>
+
+  </div>
+
+  <dialog id="signin">
+    <form method="dialog" id="signin-form">
+      <h2>Owner sign-in</h2>
+      <p>
+        Paste a GitHub fine-grained token with access to only the deals repository and
+        <strong>Contents: read and write</strong>. It's saved in this browser only.
+      </p>
+      <label><span>GitHub token</span><input id="token" type="password" autocomplete="off" required></label>
+      <p class="status" id="signin-status" role="status"></p>
+      <div class="row">
+        <button class="btn" value="cancel" formnovalidate type="submit">Cancel</button>
+        <button class="btn primary" id="signin-btn" value="ok" type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // ---------- Settings ----------
+    const REPO = "ScottZoba/deals";          // GitHub repo that holds items.json
+    const TOKEN_KEY = "deals.githubToken";
+    const KEEP_HOURS = 68;                   // never show prices older than this (store terms)
+
+    const $ = (id) => document.getElementById(id);
+    let items = [];       // the watch list (items.json)
+    let data = {};        // prices from the last check (data.json)
+    let ownerError = "";  // shown if the saved token stops working
+
+    // ---------- Helpers ----------
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else node.setAttribute(k, v);
+      }
+      for (const c of children) if (c) node.append(c);
+      return node;
+    }
+    const usd = (n) => n == null ? "–" : n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
+    const fresh = (t) => t && Date.now() / 1000 - t < KEEP_HOURS * 3600;
+    function ago(t) {
+      const m = Math.round((Date.now() / 1000 - t) / 60);
+      if (m < 2) return "just now";
+      if (m < 90) return `${m} minutes ago`;
+      return `${Math.round(m / 60)} hours ago`;
+    }
+
+    // ---------- What did the user paste? ----------
+    function parseInput(raw) {
+      const s = raw.trim();
+      if (/^\d+$/.test(s)) {
+        if (s.length >= 6 && s.length <= 8) return { type: "bestbuy", value: s };
+        if (s.length >= 12 && s.length <= 14) return { type: "upc", value: s };
+        throw new Error("Numbers should be a 6–8 digit Best Buy SKU or a 12–14 digit UPC.");
+      }
+      let url;
+      try { url = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); }
+      catch { throw new Error("That doesn't look like a link, SKU or UPC."); }
+      const host = url.hostname.replace(/^www\./, "");
+      if (host.endsWith("bestbuy.com")) {
+        const sku = url.searchParams.get("skuId") || (url.pathname.match(/\/sku\/(\d+)/) || [])[1]
+                 || (url.pathname.match(/\/(\d{6,8})\.p$/) || [])[1];
+        if (sku) return { type: "bestbuy", value: sku };
+        throw new Error("Couldn't find the SKU in that Best Buy link. Try the SKU number from the product page.");
+      }
+      if (/(^|\.)ebay\.[a-z.]+$/.test(host)) {
+        const id = (url.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{9,15})/) || [])[1];
+        if (id) return { type: "ebay", value: id };
+        throw new Error("Please use the listing's full link (ebay.com/itm/…). Short share links can't be read.");
+      }
+      throw new Error("Only Best Buy and eBay links are supported.");
+    }
+
+    // ---------- Rendering ----------
+    function sparkline(history) {
+      const pts = history.filter((h) => fresh(h[0]));
+      if (pts.length < 2) return null;
+      const now = Date.now() / 1000, start = now - KEEP_HOURS * 3600;
+      const prices = pts.map((p) => p[1]);
+      const lo = Math.min(...prices), hi = Math.max(...prices);
+      const x = (t) => ((t - start) / (now - start)) * 156 + 2;
+      const y = (p) => hi === lo ? 18 : 32 - ((p - lo) / (hi - lo)) * 28;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 160 36");
+      svg.setAttribute("aria-hidden", "true");
+      const line = document.createElementNS(svg.namespaceURI, "polyline");
+      line.setAttribute("points", pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" "));
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", "var(--accent)");
+      line.setAttribute("stroke-width", "2");
+      line.setAttribute("stroke-linejoin", "round");
+      svg.append(line);
+      return el("div", { class: "spark" }, svg,
+        el("span", { text: `Last 3 days: low ${usd(lo)}, high ${usd(hi)}` }));
+    }
+
+    function renderItem(item) {
+      const rec = (data.items || {})[item.id];
+      const current = rec && fresh(rec.checked) ? rec : null;
+      const offers = current ? current.offers || [] : [];
+      const best = offers[0];
+      const title = item.label || (current && current.name) || item.value;
+
+      const img = current && safeUrl(current.image);
+      const thumb = img ? el("img", { class: "thumb", src: img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
+                        : el("div", { class: "thumb" });
+
+      const head = el("div", { class: "item-head" },
+        el("div", {},
+          el("h3", { text: title }),
+          el("p", { class: "meta", text: current ? `Checked ${ago(current.checked)}`
+            : rec ? "No prices from the last 3 days" : "Waiting for the first price check (a few minutes)" })));
+      if (token()) {
+        const rm = el("button", { class: "btn small", type: "button", text: "Remove" });
+        rm.addEventListener("click", () => removeItem(item, rm));
+        head.append(rm);
+      }
+
+      const body = el("div", {}, head);
+      if (best) {
+        const row = el("div", { class: "best" },
+          el("span", { class: "price", text: usd(best.total) }),
+          el("span", { text: `at ${best.store}` }));
+        if (item.target != null) {
+          row.append(el("span", {
+            class: best.total <= item.target ? "tag good" : "tag",
+            text: best.total <= item.target ? `Below target ${usd(item.target)}` : `Target ${usd(item.target)}`,
+          }));
+        }
+        body.append(row);
+        const s = sparkline(current.history || []);
+        if (s) body.append(s);
+
+        const list = el("ul", { class: "offers" });
+        for (const o of offers) {
+          const link = safeUrl(o.url);
+          const ship = o.shipping == null ? (o.store === "Best Buy" ? "shipping at checkout" : "")
+                     : o.shipping === 0 ? "free shipping" : `+${usd(o.shipping)} shipping`;
+          list.append(el("li", {},
+            el("span", { class: "store", text: o.store }),
+            el("span", { class: "what", text: [o.condition, ship].filter(Boolean).join(" · ") }),
+            el("span", { class: "amount", text: usd(o.total) }),
+            link ? el("a", { href: link, target: "_blank", rel: "noopener", text: "View" }) : null));
+        }
+        body.append(list);
+      } else if (current) {
+        const why = (current.errors || []).join(" · ");
+        body.append(el("p", { class: "meta", text: "No offers found right now." + (why ? ` (${why})` : "") }));
+      }
+      return el("article", { class: "item" }, thumb, body);
+    }
+
+    function render() {
+      const box = $("items");
+      box.replaceChildren(...items.map(renderItem));
+      if (!items.length) box.append(el("p", { class: "empty", text: "No items are being tracked yet." }));
+
+      $("add-panel").hidden = !token();
+      $("owner-btn").textContent = token() ? "Sign out" : "Owner sign-in";
+
+      const notice = $("notice");
+      notice.textContent = ownerError
+        || (data.updated && !fresh(data.updated) ? "Price checks are paused, so older prices are hidden." : "");
+      notice.hidden = !notice.textContent;
+      $("updated").textContent = data.updated ? `Last price check: ${ago(data.updated)}.` : "";
+    }
+
+    async function loadPublished() {
+      const get = (f) => fetch(`${f}?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+      const [publishedItems, published] = await Promise.all([get("items.json"), get("data.json")]);
+      data = published || {};
+      if (!token() && publishedItems) items = publishedItems;
+    }
+
+    // ---------- Owner: GitHub API ----------
+    const token = () => localStorage.getItem(TOKEN_KEY);
+    const b64encode = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+    const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+    async function github(method, body, tok = token()) {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/items.json`, {
+        method,
+        cache: "no-store",
+        headers: {
+          Authorization: `Bearer ${tok}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (res.status === 401) throw new Error("GitHub didn't accept the token. It may have expired.");
+      if (res.status === 403 || res.status === 404) throw new Error("The token can't access the deals repository. Check its repository access and Contents permission.");
+      if (!res.ok) { const e = new Error(`GitHub error ${res.status}`); e.status = res.status; throw e; }
+      return res.json();
+    }
+
+    async function readList(tok) {
+      const file = await github("GET", null, tok);
+      return { sha: file.sha, list: JSON.parse(b64decode(file.content)) };
+    }
+
+    // Read the latest list, change it, and save; retry once if it changed meanwhile
+    async function updateList(change, message) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { sha, list } = await readList();
+        const next = change(list);
+        try {
+          await github("PUT", { message, sha, content: b64encode(JSON.stringify(next, null, 2) + "\n") });
+          return next;
+        } catch (e) {
+          if (e.status !== 409 && e.status !== 422 || attempt) throw e;
+        }
+      }
+    }
+
+    async function addItem(ev) {
+      ev.preventDefault();
+      const status = $("add-status"), btn = $("add-btn");
+      status.className = "status";
+      let parsed;
+      try { parsed = parseInput($("add-what").value); }
+      catch (e) { status.className = "status error"; status.textContent = e.message; return; }
+
+      const id = `${parsed.type}-${parsed.value}`;
+      const targetRaw = $("add-target").value;
+      const entry = { id, ...parsed, target: targetRaw === "" ? null : Math.round(parseFloat(targetRaw) * 100) / 100,
+                      label: $("add-label").value.trim() || null, added: new Date().toISOString().slice(0, 10) };
+      btn.disabled = true;
+      status.textContent = "Saving…";
+      try {
+        items = await updateList((list) => {
+          if (list.some((i) => i.id === id)) throw new Error("That item is already on the list.");
+          return [...list, entry];
+        }, `Track ${parsed.type} ${parsed.value}`);
+        $("add-form").reset();
+        status.className = "status ok";
+        status.textContent = "Added. Its first prices should appear in a few minutes.";
+        render();
+        pollForPrices(id);
+      } catch (e) {
+        status.className = "status error";
+        status.textContent = e.message;
+      } finally { btn.disabled = false; }
+    }
+
+    async function removeItem(item, btn) {
+      if (!confirm(`Stop tracking "${item.label || (data.items?.[item.id]?.name) || item.value}"?`)) return;
+      btn.disabled = true;
+      try {
+        items = await updateList((list) => list.filter((i) => i.id !== item.id), `Stop tracking ${item.type} ${item.value}`);
+        render();
+      } catch (e) { alert(e.message); btn.disabled = false; }
+    }
+
+    // After adding, check every 30 s (for up to 10 minutes) until the new item has prices
+    function pollForPrices(id) {
+      let tries = 0;
+      const timer = setInterval(async () => {
+        await loadPublished();
+        render();
+        if ((data.items || {})[id] || ++tries >= 20) clearInterval(timer);
+      }, 30000);
+    }
+
+    // ---------- Sign in / out ----------
+    $("owner-btn").addEventListener("click", () => {
+      if (token()) {
+        localStorage.removeItem(TOKEN_KEY);
+        location.reload();
+      } else {
+        $("signin-status").textContent = "";
+        $("signin").showModal();
+      }
+    });
+
+    $("signin-form").addEventListener("submit", async (ev) => {
+      if (ev.submitter && ev.submitter.value === "cancel") return;
+      ev.preventDefault();
+      const tok = $("token").value.trim(), status = $("signin-status");
+      $("signin-btn").disabled = true;
+      status.className = "status";
+      status.textContent = "Checking…";
+      try {
+        items = (await readList(tok)).list;
+        localStorage.setItem(TOKEN_KEY, tok);
+        ownerError = "";
+        $("token").value = "";
+        $("signin").close();
+        render();
+      } catch (e) {
+        status.className = "status error";
+        status.textContent = e.message;
+      } finally { $("signin-btn").disabled = false; }
+    });
+
+    $("add-form").addEventListener("submit", addItem);
+
+    // ---------- Start ----------
+    (async () => {
+      await loadPublished();
+      if (token()) {
+        try { items = (await readList()).list; }   // the owner sees edits before they're published
+        catch (e) { ownerError = e.message; }
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
