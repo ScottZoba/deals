@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deal tracker · Scott Zoba</title>
-  <meta name="description" content="Watches prices at Best Buy and eBay and finds the best current deal.">
+  <title>Game deal tracker · Scott Zoba</title>
+  <meta name="description" content="Search PC game prices across stores and track the best current deals.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -51,10 +51,18 @@
     }
     .intro { font-size: 1.15rem; color: var(--muted); max-width: 600px; margin-top: 20px; }
 
+    /* ---------- Sections ---------- */
+    section { padding: 40px 0; border-top: 1px solid var(--line); }
+    h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.8rem; font-weight: 500; margin-bottom: 8px;
+    }
+    .section-sub { color: var(--muted); margin-bottom: 24px; }
+
     /* ---------- Buttons & inputs ---------- */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 999px; cursor: pointer;
+      padding: 10px 18px; border-radius: 999px; cursor: pointer; white-space: nowrap;
       font: inherit; font-weight: 600; font-size: 0.92rem; text-decoration: none;
       border: 1.5px solid var(--ink); color: var(--ink); background: transparent;
       transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
@@ -68,7 +76,6 @@
       background: none; border: 0; padding: 0; cursor: pointer;
       font: inherit; color: inherit; text-decoration: underline;
     }
-
     input {
       font: inherit; font-size: 0.95rem; color: var(--ink);
       padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
@@ -77,77 +84,67 @@
     input:focus { outline: none; border-color: var(--accent); }
     label span { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
 
-    /* ---------- Add form (owner only) ---------- */
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 22px; margin-bottom: 32px;
-    }
-    .panel h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; }
-    .add-form { display: grid; grid-template-columns: 1fr 130px 180px auto; gap: 12px; align-items: end; }
-    .hint { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
-    .status { margin-top: 12px; font-size: 0.92rem; }
+    .search-form { display: flex; gap: 12px; }
+    .status { margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
+    .status:empty { display: none; }
     .status.error { color: #8f3423; }
     .status.ok { color: var(--good); }
-    @media (max-width: 700px) { .add-form { grid-template-columns: 1fr 1fr; } .add-form .wide { grid-column: 1 / -1; } }
 
-    /* ---------- Notices ---------- */
-    .notice {
-      padding: 14px 18px; border-radius: 14px; margin-bottom: 24px;
-      background: #f1e4df; color: #8f3423; font-size: 0.95rem;
-    }
-
-    /* ---------- Item cards ---------- */
-    .items { display: grid; gap: 16px; padding-bottom: 48px; }
-    .item {
+    /* ---------- Cards ---------- */
+    .list { display: grid; gap: 16px; margin-top: 20px; }
+    .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 22px; display: grid; grid-template-columns: 96px 1fr; gap: 20px;
+      padding: 20px; display: grid; grid-template-columns: 140px 1fr; gap: 20px;
     }
     .thumb {
-      width: 96px; height: 96px; border-radius: 10px; background: var(--bg);
-      object-fit: contain; padding: 6px;
+      width: 140px; aspect-ratio: 231 / 87; border-radius: 8px; background: var(--bg);
+      object-fit: cover;
     }
-    .item-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-    .item h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .card h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
     .meta { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-    .best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-top: 12px; }
-    .price { font-family: "Fraunces", Georgia, serif; font-size: 1.9rem; font-weight: 700; line-height: 1; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 10px; }
+    .price { font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; font-weight: 700; line-height: 1; }
+    .was { color: var(--muted); text-decoration: line-through; font-size: 0.9rem; }
     .tag {
       font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
       padding: 3px 10px; border-radius: 999px; background: #f1e4df; color: var(--accent);
     }
     .tag.good { background: var(--good-bg); color: var(--good); }
-    .spark { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--muted); font-size: 0.82rem; }
-    .spark svg { width: 160px; height: 36px; flex: none; }
-    .offers { list-style: none; margin-top: 14px; border-top: 1px solid var(--line); }
-    .offers li {
-      display: grid; grid-template-columns: 72px 1fr auto auto; gap: 12px; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem;
+    .deals { list-style: none; margin-top: 12px; border-top: 1px solid var(--line); }
+    .deals li {
+      display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem;
     }
-    .offers .store { font-weight: 600; }
-    .offers .what { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .offers .amount { font-weight: 600; text-align: right; }
-    .offers a { color: var(--accent); font-weight: 600; text-decoration: none; }
-    .offers a:hover { text-decoration: underline; }
-    .empty { color: var(--muted); padding: 32px 0 64px; }
+    .deals .store { font-weight: 600; }
+    .deals .off { color: var(--good); font-weight: 600; font-size: 0.82rem; }
+    .deals .amount { font-weight: 600; text-align: right; min-width: 64px; }
+    .deals a, .deal-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .deals a:hover, .deal-link:hover { text-decoration: underline; }
+    .track-row { display: flex; gap: 8px; align-items: end; margin-top: 12px; flex-wrap: wrap; }
+    .track-row label { width: 150px; }
+    .empty { color: var(--muted); }
     @media (max-width: 600px) {
-      .item { grid-template-columns: 1fr; }
-      .thumb { width: 72px; height: 72px; }
-      .offers li { grid-template-columns: 64px 1fr auto; }
-      .offers .what { display: none; }
+      .card { grid-template-columns: 1fr; gap: 12px; }
+      .thumb { width: 100%; max-width: 280px; }
+      .search-form { flex-direction: column; }
     }
 
-    /* ---------- Sign-in dialog ---------- */
+    /* ---------- Owner dialog ---------- */
     dialog {
       margin: auto; border: 1px solid var(--line); border-radius: 14px; padding: 24px;
-      max-width: 460px; width: calc(100% - 32px); background: var(--card); color: var(--ink);
+      max-width: 480px; width: calc(100% - 32px); background: var(--card); color: var(--ink);
     }
     dialog::backdrop { background: rgba(29, 27, 24, 0.45); }
-    dialog h2 { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 1.5rem; margin-bottom: 8px; }
+    dialog h2 { margin-bottom: 8px; font-size: 1.5rem; }
     dialog p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
-    dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    dialog label { display: block; margin-bottom: 12px; }
+    dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
 
     footer { padding: 32px 0 64px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); }
     footer p + p { margin-top: 6px; }
+    footer a { color: inherit; }
   </style>
 </head>
 <body>
@@ -156,43 +153,39 @@
     <header>
       <a class="back" href="https://scottzoba.com/">← scottzoba.com</a>
       <p class="eyebrow">Tool</p>
-      <h1>Deal tracker</h1>
+      <h1>Game deal tracker</h1>
       <p class="intro">
-        Watches prices at Best Buy and eBay, finds the best current deal for each item,
-        and emails me when one drops below my target.
+        Compares PC game prices across stores like Steam, GOG, Humble and Fanatical,
+        shows the best current deal, and emails me when a game I'm watching hits my target price.
       </p>
     </header>
 
     <main>
-      <!-- Only shown once the owner has signed in with a GitHub token -->
-      <section class="panel" id="add-panel" hidden>
-        <h2>Add an item</h2>
-        <form class="add-form" id="add-form">
-          <label class="wide"><span>Link, SKU or UPC</span>
-            <input id="add-what" required placeholder="bestbuy.com or ebay.com link, Best Buy SKU, or UPC" autocomplete="off">
-          </label>
-          <label><span>Target price ($)</span>
-            <input id="add-target" type="number" min="0" step="0.01" placeholder="Optional">
-          </label>
-          <label><span>Name</span>
-            <input id="add-label" placeholder="Optional" autocomplete="off">
-          </label>
-          <button class="btn primary" id="add-btn" type="submit">Add</button>
+      <section id="search">
+        <h2>Search</h2>
+        <p class="section-sub">Look up any PC game to see its prices right now.</p>
+        <form class="search-form" id="search-form">
+          <input id="q" type="search" placeholder="Game title, e.g. Hollow Knight" aria-label="Game title" required autocomplete="off">
+          <button class="btn primary" id="search-btn" type="submit">Search</button>
         </form>
-        <p class="hint">eBay items need a full listing link. A 6–8 digit number is read as a Best Buy SKU, and 12–14 digits as a UPC.</p>
-        <p class="status" id="add-status" role="status"></p>
+        <p class="status" id="search-status" role="status"></p>
+        <div class="list" id="results"></div>
       </section>
 
-      <p class="notice" id="notice" hidden></p>
-      <div class="items" id="items" aria-live="polite"></div>
+      <section id="watching">
+        <h2>Watch list</h2>
+        <p class="section-sub">Games I'm waiting to buy, with live prices.</p>
+        <p class="status" id="watch-status" role="status"></p>
+        <div class="list" id="watch"></div>
+      </section>
     </main>
 
     <footer>
       <p>
-        Prices from Best Buy and eBay, checked every 4 hours. Prices are kept for under 3 days, and
-        shipping and tax may be extra. Not affiliated with either store.
+        Prices from <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a>,
+        in US dollars, and may change at any time. Store links go through CheapShark.
+        Not affiliated with any store.
       </p>
-      <p id="updated"></p>
       <p><button class="link-btn" id="owner-btn" type="button">Owner sign-in</button></p>
     </footer>
 
@@ -206,6 +199,7 @@
         <strong>Contents: read and write</strong>. It's saved in this browser only.
       </p>
       <label><span>GitHub token</span><input id="token" type="password" autocomplete="off" required></label>
+      <label><span>Email for price alerts (optional)</span><input id="alert-email" type="email" autocomplete="email"></label>
       <p class="status" id="signin-status" role="status"></p>
       <div class="row">
         <button class="btn" value="cancel" formnovalidate type="submit">Cancel</button>
@@ -216,14 +210,14 @@
 
   <script>
     // ---------- Settings ----------
-    const REPO = "ScottZoba/deals";          // GitHub repo that holds items.json
+    const REPO = "ScottZoba/deals";                 // GitHub repo that holds items.json
+    const API = "https://www.cheapshark.com/api/1.0";
     const TOKEN_KEY = "deals.githubToken";
-    const KEEP_HOURS = 68;                   // never show prices older than this (store terms)
+    const EMAIL_KEY = "deals.alertEmail";
 
     const $ = (id) => document.getElementById(id);
-    let items = [];       // the watch list (items.json)
-    let data = {};        // prices from the last check (data.json)
-    let ownerError = "";  // shown if the saved token stops working
+    let watch = [];       // the watch list (items.json): [{ id, target, label, added }]
+    let stores = {};      // storeID -> store name
 
     // ---------- Helpers ----------
     function el(tag, props = {}, ...children) {
@@ -236,157 +230,183 @@
       for (const c of children) if (c) node.append(c);
       return node;
     }
-    const usd = (n) => n == null ? "–" : n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+    const usd = (v) => num(v) == null ? "–" : num(v).toLocaleString("en-US", { style: "currency", currency: "USD" });
     const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
-    const fresh = (t) => t && Date.now() / 1000 - t < KEEP_HOURS * 3600;
-    function ago(t) {
-      const m = Math.round((Date.now() / 1000 - t) / 60);
-      if (m < 2) return "just now";
-      if (m < 90) return `${m} minutes ago`;
-      return `${Math.round(m / 60)} hours ago`;
+    // CheapShark's terms: send people to deals through its redirect page. dealIDs arrive already URL-encoded.
+    const dealUrl = (dealID) => "https://www.cheapshark.com/redirect?dealID=" + encodeURIComponent(decodeURIComponent(dealID));
+    const token = () => localStorage.getItem(TOKEN_KEY);
+    const alertEmail = () => localStorage.getItem(EMAIL_KEY);
+    const day = (t) => new Date(t * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+    async function cheapshark(path) {
+      const res = await fetch(API + path);
+      if (res.status === 429) {
+        const wait = res.headers.get("Retry-After");
+        throw new Error("CheapShark is limiting requests right now. Please try again" + (wait ? ` in ${Math.ceil(wait / 60)} min.` : " shortly."));
+      }
+      if (!res.ok) throw new Error(`CheapShark error ${res.status}. Please try again.`);
+      return res.json();
     }
 
-    // ---------- What did the user paste? ----------
-    function parseInput(raw) {
-      const s = raw.trim();
-      if (/^\d+$/.test(s)) {
-        if (s.length >= 6 && s.length <= 8) return { type: "bestbuy", value: s };
-        if (s.length >= 12 && s.length <= 14) return { type: "upc", value: s };
-        throw new Error("Numbers should be a 6–8 digit Best Buy SKU or a 12–14 digit UPC.");
+    async function loadStores() {
+      const cached = JSON.parse(sessionStorage.getItem("deals.stores") || "null");
+      if (cached) { stores = cached; return; }
+      try {
+        for (const s of await cheapshark("/stores")) stores[s.storeID] = s.storeName;
+        sessionStorage.setItem("deals.stores", JSON.stringify(stores));
+      } catch { /* store names are a nice-to-have; fall back to "Store #id" */ }
+    }
+    const storeName = (id) => stores[id] || `Store #${id}`;
+
+    // Full details for up to 25 games per request
+    async function lookupGames(ids) {
+      const out = {};
+      for (let i = 0; i < ids.length; i += 25) {
+        Object.assign(out, await cheapshark("/games?ids=" + ids.slice(i, i + 25).join(",")));
       }
-      let url;
-      try { url = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); }
-      catch { throw new Error("That doesn't look like a link, SKU or UPC."); }
-      const host = url.hostname.replace(/^www\./, "");
-      if (host.endsWith("bestbuy.com")) {
-        const sku = url.searchParams.get("skuId") || (url.pathname.match(/\/sku\/(\d+)/) || [])[1]
-                 || (url.pathname.match(/\/(\d{6,8})\.p$/) || [])[1];
-        if (sku) return { type: "bestbuy", value: sku };
-        throw new Error("Couldn't find the SKU in that Best Buy link. Try the SKU number from the product page.");
-      }
-      if (/(^|\.)ebay\.[a-z.]+$/.test(host)) {
-        const id = (url.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{9,15})/) || [])[1];
-        if (id) return { type: "ebay", value: id };
-        throw new Error("Please use the listing's full link (ebay.com/itm/…). Short share links can't be read.");
-      }
-      throw new Error("Only Best Buy and eBay links are supported.");
+      return out;
     }
 
     // ---------- Rendering ----------
-    function sparkline(history) {
-      const pts = history.filter((h) => fresh(h[0]));
-      if (pts.length < 2) return null;
-      const now = Date.now() / 1000, start = now - KEEP_HOURS * 3600;
-      const prices = pts.map((p) => p[1]);
-      const lo = Math.min(...prices), hi = Math.max(...prices);
-      const x = (t) => ((t - start) / (now - start)) * 156 + 2;
-      const y = (p) => hi === lo ? 18 : 32 - ((p - lo) / (hi - lo)) * 28;
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 160 36");
-      svg.setAttribute("aria-hidden", "true");
-      const line = document.createElementNS(svg.namespaceURI, "polyline");
-      line.setAttribute("points", pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" "));
-      line.setAttribute("fill", "none");
-      line.setAttribute("stroke", "var(--accent)");
-      line.setAttribute("stroke-width", "2");
-      line.setAttribute("stroke-linejoin", "round");
-      svg.append(line);
-      return el("div", { class: "spark" }, svg,
-        el("span", { text: `Last 3 days: low ${usd(lo)}, high ${usd(hi)}` }));
+    function thumbFor(url) {
+      const src = safeUrl(url);
+      if (!src) return el("div", { class: "thumb" });
+      const img = el("img", { class: "thumb", src, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+      img.addEventListener("error", () => img.replaceWith(el("div", { class: "thumb" })), { once: true });
+      return img;
     }
 
-    function renderItem(item) {
-      const rec = (data.items || {})[item.id];
-      const current = rec && fresh(rec.checked) ? rec : null;
-      const offers = current ? current.offers || [] : [];
-      const best = offers[0];
-      const title = item.label || (current && current.name) || item.value;
+    const cheapestFirst = (deals) => [...deals].sort((a, b) => num(a.price) - num(b.price));
 
-      const img = current && safeUrl(current.image);
-      const thumb = img ? el("img", { class: "thumb", src: img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
-                        : el("div", { class: "thumb" });
+    function dealList(deals, limit = 5) {
+      const list = el("ul", { class: "deals" });
+      for (const d of cheapestFirst(deals).slice(0, limit)) {
+        const off = Math.round(num(d.savings) || 0);
+        list.append(el("li", {},
+          el("span", { class: "store", text: storeName(d.storeID) }),
+          off > 0 ? el("span", { class: "off", text: `−${off}%` }) : el("span"),
+          el("span", { class: "amount", text: usd(d.price) }),
+          el("a", { href: dealUrl(d.dealID), target: "_blank", rel: "noopener", text: "View" })));
+      }
+      return list;
+    }
 
-      const head = el("div", { class: "item-head" },
-        el("div", {},
-          el("h3", { text: title }),
-          el("p", { class: "meta", text: current ? `Checked ${ago(current.checked)}`
-            : rec ? "No prices from the last 3 days" : "Waiting for the first price check (a few minutes)" })));
+    // One watched game (game = the full lookup from CheapShark, or undefined if it failed)
+    function watchCard(item, game) {
+      const deals = game ? game.deals || [] : [];
+      const best = cheapestFirst(deals)[0];
+      const title = item.label || (game && game.info.title) || `Game #${item.id}`;
+
+      const head = el("div", { class: "card-head" },
+        el("div", {}, el("h3", { text: title }),
+          el("p", { class: "meta", text: game && game.cheapestPriceEver
+            ? `Lowest ever: ${usd(game.cheapestPriceEver.price)} (${day(game.cheapestPriceEver.date)})`
+            : game ? "" : "Couldn't load prices for this game." })));
       if (token()) {
         const rm = el("button", { class: "btn small", type: "button", text: "Remove" });
-        rm.addEventListener("click", () => removeItem(item, rm));
-        head.append(rm);
+        rm.addEventListener("click", () => removeGame(item, title, rm));
+        head.append(el("div", { class: "actions" }, rm));
       }
 
       const body = el("div", {}, head);
       if (best) {
         const row = el("div", { class: "best" },
-          el("span", { class: "price", text: usd(best.total) }),
-          el("span", { text: `at ${best.store}` }));
+          el("span", { class: "price", text: usd(best.price) }),
+          num(best.retailPrice) > num(best.price) ? el("span", { class: "was", text: usd(best.retailPrice) }) : null,
+          el("span", { text: `at ${storeName(best.storeID)}` }));
         if (item.target != null) {
-          row.append(el("span", {
-            class: best.total <= item.target ? "tag good" : "tag",
-            text: best.total <= item.target ? `Below target ${usd(item.target)}` : `Target ${usd(item.target)}`,
-          }));
+          const hit = num(best.price) <= item.target;
+          row.append(el("span", { class: hit ? "tag good" : "tag", text: hit ? `At or below target ${usd(item.target)}` : `Target ${usd(item.target)}` }));
         }
-        body.append(row);
-        const s = sparkline(current.history || []);
-        if (s) body.append(s);
-
-        const list = el("ul", { class: "offers" });
-        for (const o of offers) {
-          const link = safeUrl(o.url);
-          const ship = o.shipping == null ? (o.store === "Best Buy" ? "shipping at checkout" : "")
-                     : o.shipping === 0 ? "free shipping" : `+${usd(o.shipping)} shipping`;
-          list.append(el("li", {},
-            el("span", { class: "store", text: o.store }),
-            el("span", { class: "what", text: [o.condition, ship].filter(Boolean).join(" · ") }),
-            el("span", { class: "amount", text: usd(o.total) }),
-            link ? el("a", { href: link, target: "_blank", rel: "noopener", text: "View" }) : null));
-        }
-        body.append(list);
-      } else if (current) {
-        const why = (current.errors || []).join(" · ");
-        body.append(el("p", { class: "meta", text: "No offers found right now." + (why ? ` (${why})` : "") }));
+        body.append(row, dealList(deals));
+      } else if (game) {
+        body.append(el("p", { class: "meta", text: "No stores are selling this game right now." }));
       }
-      return el("article", { class: "item" }, thumb, body);
+      return el("article", { class: "card" }, thumbFor(game && game.info.thumb), body);
     }
 
-    function render() {
-      const box = $("items");
-      box.replaceChildren(...items.map(renderItem));
-      if (!items.length) box.append(el("p", { class: "empty", text: "No items are being tracked yet." }));
-
-      $("add-panel").hidden = !token();
-      $("owner-btn").textContent = token() ? "Sign out" : "Owner sign-in";
-
-      const notice = $("notice");
-      notice.textContent = ownerError
-        || (data.updated && !fresh(data.updated) ? "Price checks are paused, so older prices are hidden." : "");
-      notice.hidden = !notice.textContent;
-      $("updated").textContent = data.updated ? `Last price check: ${ago(data.updated)}.` : "";
+    async function renderWatch() {
+      const box = $("watch"), status = $("watch-status");
+      status.className = "status";
+      if (!watch.length) {
+        box.replaceChildren(el("p", { class: "empty", text: "Nothing on the watch list yet." }));
+        status.textContent = "";
+        return;
+      }
+      status.textContent = "Loading prices…";
+      let games = {};
+      try { games = await lookupGames(watch.map((w) => w.id)); status.textContent = ""; }
+      catch (e) { status.className = "status error"; status.textContent = e.message; }
+      box.replaceChildren(...watch.map((item) => watchCard(item, games[item.id])));
     }
 
-    async function loadPublished() {
-      const get = (f) => fetch(`${f}?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
-      const [publishedItems, published] = await Promise.all([get("items.json"), get("data.json")]);
-      data = published || {};
-      if (!token() && publishedItems) items = publishedItems;
+    // ---------- Search ----------
+    async function search(ev) {
+      ev.preventDefault();
+      const q = $("q").value.trim(), status = $("search-status"), box = $("results"), btn = $("search-btn");
+      if (!q) return;
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Searching…";
+      try {
+        const results = await cheapshark("/games?limit=12&title=" + encodeURIComponent(q));
+        box.replaceChildren(...results.map(resultCard));
+        status.textContent = results.length ? `${results.length} result${results.length === 1 ? "" : "s"}` : "No games found. Try a shorter title.";
+      } catch (e) {
+        status.className = "status error";
+        status.textContent = e.message;
+      } finally { btn.disabled = false; }
     }
 
-    // ---------- Owner: GitHub API ----------
-    const token = () => localStorage.getItem(TOKEN_KEY);
+    function resultCard(r) {
+      const actions = el("div", { class: "actions" });
+      const body = el("div", {},
+        el("div", { class: "card-head" }, el("h3", { text: r.external }), actions),
+        el("div", { class: "best" },
+          el("span", { class: "price", text: usd(r.cheapest) }),
+          el("a", { class: "deal-link", href: dealUrl(r.cheapestDealID), target: "_blank", rel: "noopener", text: "Best deal" })));
+
+      // Every store's price, loaded only when asked for (keeps requests low)
+      const more = el("button", { class: "btn small", type: "button", text: "All stores" });
+      more.addEventListener("click", async () => {
+        more.disabled = true;
+        try {
+          const game = await cheapshark("/games?id=" + encodeURIComponent(r.gameID));
+          body.append(el("p", { class: "meta", text: `Lowest ever: ${usd(game.cheapestPriceEver.price)} (${day(game.cheapestPriceEver.date)})` }),
+                      dealList(game.deals, 10));
+          more.remove();
+        } catch (e) { more.disabled = false; alert(e.message); }
+      });
+      actions.append(more);
+
+      if (token()) {
+        const tracked = watch.some((w) => w.id === String(r.gameID));
+        const track = el("button", { class: "btn small primary", type: "button", text: tracked ? "Watching" : "Watch" });
+        track.disabled = tracked;
+        track.addEventListener("click", () => {
+          track.remove();
+          const target = el("input", { type: "number", min: "0", step: "0.01", placeholder: "Optional" });
+          const save = el("button", { class: "btn small primary", type: "button", text: "Add to watch list" });
+          const msg = el("p", { class: "status", role: "status" });
+          save.addEventListener("click", () => addGame(r, target.value, save, msg));
+          body.append(el("div", { class: "track-row" },
+            el("label", {}, el("span", { text: "Target price ($)" }), target), save), msg);
+          target.focus();
+        });
+        actions.prepend(track);
+      }
+      return el("article", { class: "card" }, thumbFor(r.thumb), body);
+    }
+
+    // ---------- Owner: GitHub API (saves items.json) ----------
     const b64encode = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
     const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
     async function github(method, body, tok = token()) {
       const res = await fetch(`https://api.github.com/repos/${REPO}/contents/items.json`, {
-        method,
-        cache: "no-store",
-        headers: {
-          Authorization: `Bearer ${tok}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
+        method, cache: "no-store",
+        headers: { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
         body: body ? JSON.stringify(body) : undefined,
       });
       if (res.status === 401) throw new Error("GitHub didn't accept the token. It may have expired.");
@@ -402,71 +422,77 @@
 
     // Read the latest list, change it, and save; retry once if it changed meanwhile
     async function updateList(change, message) {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; ; attempt++) {
         const { sha, list } = await readList();
         const next = change(list);
         try {
           await github("PUT", { message, sha, content: b64encode(JSON.stringify(next, null, 2) + "\n") });
           return next;
         } catch (e) {
-          if (e.status !== 409 && e.status !== 422 || attempt) throw e;
+          if ((e.status !== 409 && e.status !== 422) || attempt) throw e;
         }
       }
     }
 
-    async function addItem(ev) {
-      ev.preventDefault();
-      const status = $("add-status"), btn = $("add-btn");
-      status.className = "status";
-      let parsed;
-      try { parsed = parseInput($("add-what").value); }
-      catch (e) { status.className = "status error"; status.textContent = e.message; return; }
-
-      const id = `${parsed.type}-${parsed.value}`;
-      const targetRaw = $("add-target").value;
-      const entry = { id, ...parsed, target: targetRaw === "" ? null : Math.round(parseFloat(targetRaw) * 100) / 100,
-                      label: $("add-label").value.trim() || null, added: new Date().toISOString().slice(0, 10) };
-      btn.disabled = true;
-      status.textContent = "Saving…";
-      try {
-        items = await updateList((list) => {
-          if (list.some((i) => i.id === id)) throw new Error("That item is already on the list.");
-          return [...list, entry];
-        }, `Track ${parsed.type} ${parsed.value}`);
-        $("add-form").reset();
-        status.className = "status ok";
-        status.textContent = "Added. Its first prices should appear in a few minutes.";
-        render();
-        pollForPrices(id);
-      } catch (e) {
-        status.className = "status error";
-        status.textContent = e.message;
-      } finally { btn.disabled = false; }
+    // CheapShark emails the alert itself; returns true if it accepted, null if no email is set
+    async function setAlert(action, gameID, price) {
+      const email = alertEmail();
+      if (!email) return null;
+      const q = new URLSearchParams({ action, email, gameID });
+      if (price != null) q.set("price", price.toFixed(2));
+      return (await cheapshark("/alerts?" + q)) === true;
     }
 
-    async function removeItem(item, btn) {
-      if (!confirm(`Stop tracking "${item.label || (data.items?.[item.id]?.name) || item.value}"?`)) return;
+    async function addGame(r, targetRaw, btn, msg) {
+      const id = String(r.gameID);
+      const target = targetRaw === "" ? null : Math.round(parseFloat(targetRaw) * 100) / 100;
+      if (target != null && !(target >= 0)) { msg.className = "status error"; msg.textContent = "Please enter a valid price."; return; }
+      btn.disabled = true;
+      msg.className = "status";
+      msg.textContent = "Saving…";
+      try {
+        watch = await updateList((list) => {
+          if (list.some((w) => w.id === id)) throw new Error("That game is already on the watch list.");
+          return [...list, { id, target, label: null, added: new Date().toISOString().slice(0, 10) }];
+        }, `Watch ${r.external} (${id})`);
+        let note = "Added to the watch list.";
+        if (target != null) {
+          try {
+            const ok = await setAlert("set", id, target);
+            note += ok === null ? " Add an alert email in Owner sign-in to get emailed."
+                  : ok ? ` CheapShark will email you when it's ${usd(target)} or less.` : " CheapShark didn't accept the alert.";
+          } catch (e) { note += ` The price alert wasn't set (${e.message})`; }
+        }
+        msg.className = "status ok";
+        msg.textContent = note;
+        btn.closest(".track-row").remove();
+        renderWatch();
+      } catch (e) {
+        msg.className = "status error";
+        msg.textContent = e.message;
+        btn.disabled = false;
+      }
+    }
+
+    async function removeGame(item, title, btn) {
+      if (!confirm(`Stop watching "${title}"?`)) return;
       btn.disabled = true;
       try {
-        items = await updateList((list) => list.filter((i) => i.id !== item.id), `Stop tracking ${item.type} ${item.value}`);
-        render();
+        watch = await updateList((list) => list.filter((w) => w.id !== item.id), `Stop watching ${title} (${item.id})`);
+        if (item.target != null) { try { await setAlert("delete", item.id); } catch { /* alert may already be gone */ } }
+        renderWatch();
       } catch (e) { alert(e.message); btn.disabled = false; }
     }
 
-    // After adding, check every 30 s (for up to 10 minutes) until the new item has prices
-    function pollForPrices(id) {
-      let tries = 0;
-      const timer = setInterval(async () => {
-        await loadPublished();
-        render();
-        if ((data.items || {})[id] || ++tries >= 20) clearInterval(timer);
-      }, 30000);
+    // ---------- Sign in / out ----------
+    function updateOwnerUi() {
+      $("owner-btn").textContent = token() ? "Sign out" : "Owner sign-in";
     }
 
-    // ---------- Sign in / out ----------
     $("owner-btn").addEventListener("click", () => {
       if (token()) {
         localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(EMAIL_KEY);
         location.reload();
       } else {
         $("signin-status").textContent = "";
@@ -482,28 +508,38 @@
       status.className = "status";
       status.textContent = "Checking…";
       try {
-        items = (await readList(tok)).list;
+        watch = (await readList(tok)).list;
         localStorage.setItem(TOKEN_KEY, tok);
-        ownerError = "";
+        const email = $("alert-email").value.trim();
+        if (email) localStorage.setItem(EMAIL_KEY, email);
         $("token").value = "";
         $("signin").close();
-        render();
+        updateOwnerUi();
+        renderWatch();
+        $("results").replaceChildren();   // search again to see Watch buttons
+        $("search-status").textContent = "";
       } catch (e) {
         status.className = "status error";
         status.textContent = e.message;
       } finally { $("signin-btn").disabled = false; }
     });
 
-    $("add-form").addEventListener("submit", addItem);
+    $("search-form").addEventListener("submit", search);
 
     // ---------- Start ----------
     (async () => {
-      await loadPublished();
-      if (token()) {
-        try { items = (await readList()).list; }   // the owner sees edits before they're published
-        catch (e) { ownerError = e.message; }
+      updateOwnerUi();
+      await loadStores();
+      try {
+        // The owner reads the list from GitHub so their edits show before the site republishes
+        watch = token() ? (await readList()).list
+              : await fetch(`items.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json());
+      } catch (e) {
+        $("watch-status").className = "status error";
+        $("watch-status").textContent = token() ? e.message : "Couldn't load the watch list.";
       }
-      render();
+      watch = (Array.isArray(watch) ? watch : []).filter((w) => w && /^\d+$/.test(String(w.id)));
+      renderWatch();
     })();
   </script>
 </body>
